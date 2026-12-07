@@ -1,4 +1,4 @@
-(* Ain't nobody got time for Gaussian ellimination in Ruby *)
+(* Ain't nobody got time for Gaussian elimination in Ruby *)
 toeq[e_String] := Block[{split = ToLowerCase@StringSplit[e, {" ", ","}]},
     ToExpression@StringJoin[split[[1]], "==",
         If[split[[3]] == "at",
