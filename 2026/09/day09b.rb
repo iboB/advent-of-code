@@ -1,7 +1,6 @@
 Dirs = [-1+0i, -1i, +1i, 1+0i]
 
 Conn = {
-  ?. => Dirs,
   ?| => [-1i, +1i],
   ?- => [-1+0i, 1+0i],
   ?F => [1+0i, 1i],
@@ -12,7 +11,7 @@ Conn = {
 
 InvConn = Conn.invert
 
-Cost = Conn.keys.zip([0, 2, 3, 5, 7, 11, 13]).to_h
+Cost = Conn.keys.zip([2, 3, 5, 7, 11, 13]).to_h
 
 def fill_certain(board, edges)
   while true
@@ -62,7 +61,7 @@ def fill_certain(board, edges)
       a, b = path_ends
 
       if (a-b).abs == 1
-        # neighbors => an edge here will close the path prematurely
+        # neighbors => an on edge between them will close the path prematurely
         edges[a+b] = false
         changed = true
       end
@@ -84,7 +83,7 @@ board.each { |pos, c|
     if !board[pos + _1]
       edges[ek] = false
     elsif c != ?.
-      edges[pos + pos + _1] = Conn[c] === _1
+      edges[ek] = Conn[c] === _1
     end
   }
 }
