@@ -1,8 +1,24 @@
 Dirs = [-1+0i, -1i, +1i, 1+0i]
 
-def pathfind(map, starts, maxlen)
+def shelter_dist(map)
+  dist = map.select { _2 == ?S }.keys.to_h { [_1, 0] }
+  bfs = dist.keys
+  while bfs.any?
+    cur = bfs.shift
+    Dirs.each { |dir|
+      nxt = cur + dir
+      next if !map[nxt] || dist[nxt]
+      dist[nxt] = dist[cur] + 1
+      bfs << nxt
+    }
+  end
+  dist
+end
+
+def pathfind(map, starts, sd)
   seen = {starts => 0}
   bfs = [starts]
+  limitlen = sd.values_at(*starts).sum
   while bfs.any?
     curs = bfs.shift
 
@@ -14,37 +30,30 @@ def pathfind(map, starts, maxlen)
 
       next if seen[nxts]
       len = seen[nxts] = seen[curs] + 1
-      next if len > maxlen
-      return len if nxts.all? { map[_1] == ?S }
-
-      # update maxlen based on the sum of pathfind results for each next position
-      if nxts.size > 1
-        maxlen = [maxlen, len + nxts.sum {
-          map[_1] == ?S ? 0 : pathfind(map, [_1], maxlen)
-        }].min
+      newlimit = len + sd.values_at(*nxts).sum
+      if newlimit < limitlen
+        limitlen = newlimit
+        #p limitlen
       end
+      next if len > limitlen
+      return len if nxts.all? { map[_1] == ?S }
 
       bfs << nxts
     }
   end
 end
 
-def solve(map)
+def solve_b(map, sd)
   starts = map.select { _2 == ?@ }.keys
-
-  # solution to part 1
-  a = starts.sum { pathfind(map, [_1], 2**32) }
-
-  # part 1 gives a worse-case estimate for part 2
-  b = pathfind(map, starts, a)
-
-  [a, b]
+  pathfind(map, starts, sd)
 end
 
-p File.read(?i).split("\n\n").map { |m|
+maps = File.read(?i).split("\n\n").map { |m|
   m.lines.flat_map.with_index { |l, y|
     l.strip.chars.map.with_index { |c, x|
       c == ?# ? nil : [x + y.i, c]
     }.compact
   }.to_h
-}.map { solve _1 }.transpose.map { _1.inject(:*) }
+}
+
+p maps.map { solve_b(_1, shelter_dist(_1)) }.inject(:*)
