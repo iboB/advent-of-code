@@ -16,17 +16,18 @@ def shelter_dist(map)
 end
 
 def solve_b(map, starts, sd)
+  # a* heuristic:
   # min steps to reach goal from here (max for an individual robot)
   minsteps = ->(ps) { sd.values_at(*ps).max }
 
   seen = {starts => 0}
-  buckets = Hash.new { _1[_2] = [] } # a*
+  buckets = Hash.new { _1[_2] = [] } # per estimated cost (len + min steps)
   len = minsteps[starts]
   buckets[len] << starts
 
   while true
     len += 1 while buckets[len].empty?
-    curs = buckets[len].shift # cheapest node
+    curs = buckets[len].shift # estimate-cheapest node
     next if seen[curs] + minsteps[curs] < len
     return seen[curs] if curs.all? { map[_1] == ?S }
 
