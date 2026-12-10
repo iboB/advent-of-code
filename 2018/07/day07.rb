@@ -1,15 +1,15 @@
-graph = Hash.new { |h, k| h[k] = {in: [], out: []} }
+graph = Hash.new { _1[_2] = {in: [], out: []} }
 
-input = File.readlines('input.txt').map { |l|
-  l =~ /Step (\w) must be finished before step (\w) can begin./
-  graph[$1][:out] << $2
-  graph[$2][:in] << $1
+File.readlines('input.txt').each { |l|
+  a, b = l.scan(/ \w /).map(&:strip)
+  graph[a][:out] << b
+  graph[b][:in] << a
 }
 
 # basic topological sort
 
 order = []
-bfs = graph.select { |k, v| v[:in].empty? }.map(&:first)
+bfs = graph.select { _2[:in].empty? }.map(&:first)
 
 loop do
   bfs.sort!
