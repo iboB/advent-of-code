@@ -5,17 +5,16 @@ def pathfind(map, start)
   bfs = [start]
   while bfs.any?
     cur = bfs.shift
-    Dirs.each do |dir|
+    Dirs.each { |dir|
       nxt = cur + dir
       next unless map[nxt]
       next if seen[nxt]
-      seen[nxt] = seen[cur] + 1
-      return seen[nxt] if map[nxt] == ?S
+      len = seen[nxt] = seen[cur] + 1
+      return len if map[nxt] == ?S
       bfs << nxt
-    end
+    }
   end
 end
-
 
 def solve(map)
   map.select { _2 == ?@ }.keys.sum { pathfind(map, _1) }
