@@ -20,17 +20,14 @@ def split_ranges(q, ranges)
 end
 
 eqs = File.readlines(?i).map { |l|
-  comp, check = l.strip.split('= ').last.split('if').map(&:split)
-  fwd = eval "->(acc) { #{comp.join(' ')} }"
-  comp[1] = '-' if comp[1] == ?+
-  inv = eval "->(acc) { #{comp.join(' ')} }"
+  comp, check = l.strip.split('= ').last.split(' if ')
+  fwd = eval "->(acc) { #{comp} }"
+  inv = eval "->(acc) { #{comp.sub(?+, ?-)} }"
 
-  q = if !check
-    nil..
-  elsif check[1] == ?>
-    check[2].to_i + 1..
-  else
-    ..check[2].to_i - 1
+  q = case check&.split
+    in nil then nil..
+    in [_, ?>, n] then n.to_i + 1..
+    in [_, ?<, n] then ..n.to_i - 1
   end
   [q, fwd, inv]
 }
